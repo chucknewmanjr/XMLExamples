@@ -3,6 +3,6 @@ A set SQL scripts demonstrating parsing XML with XML methods.
 | Script | Description |
 | -- | -- |
 | parse-forecast-out-of-NOAA-graph-XML.sql | Uses the the XML taken from a https://www.weather.gov/ graphical 6 day forecast and returns a table with 1 row for each hour. |
-| summarise-latest-5-deadlocks.sql |  |
+| summarise-latest-5-deadlocks.sql | Deadlocks can be viewed in Extended Events > System Health. This script queries that info to get the the latest 5 deadlocks as XML. The script parses that XML to create a summary of those deadlocks. |
 
 
