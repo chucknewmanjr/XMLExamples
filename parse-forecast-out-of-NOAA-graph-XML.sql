@@ -2598,22 +2598,25 @@ This XML file does not appear to have any style information associated with it. 
 </dwml>
 ';
 
+-- Remove header.
 set @NOAA_XML_String = REPLACE(@NOAA_XML_String, 'This XML file does not appear to have any style information associated with it. The document tree is shown below.', '');
 
+-- This tag violates XML. Remove it.
 declare @Tag varchar(max) = 'moreWeatherInformation';
 
 declare @FirstPos int = charindex(@Tag, @NOAA_XML_String);
 
 if @FirstPos > 0 begin;
+	-- Tag exists. Find the close tag.
 	declare @Length int = 
-		charindex(@Tag, @NOAA_XML_String, @FirstPos + 1) 
-		- @FirstPos 
-		+ LEN(@Tag);
+		charindex(@Tag, @NOAA_XML_String, @FirstPos + 1) -- Close tag.
+		- @FirstPos -- Make it distance between open and close.
+		+ LEN(@Tag); -- Include the close tag itself.
 
 	set @NOAA_XML_String = STUFF(
 			@NOAA_XML_String, 
-			@FirstPos - 1, 
-			@Length + 2, 
+			@FirstPos - 1, -- Include open bracket.
+			@Length + 2, -- Include close bracket.
 			''
 		);
 end;
@@ -2683,6 +2686,7 @@ insert @Work (parameter, conditions)
 select 'conditions', cast(c.query('.') as varchar(500))
 from @NOAA_XML.nodes('dwml/data/parameters/weather/weather-conditions') t(c);
 
+-- Pivot the data into a nice resultset.
 with t1 as (
 	select 
 		ROW_NUMBER() over (partition by parameter order by rownumber) as line, 
